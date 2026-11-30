@@ -1,3 +1,4 @@
+import os
 import re
 
 from ..config import TranslatorConfig
@@ -225,12 +226,19 @@ class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
 
         messages.append({'role': 'user', 'content': prompt})
 
+        # Optional: e.g. CUSTOM_OPENAI_REASONING_EFFORT=none disables "thinking" on reasoning models (Qwen 3.5 via Ollama)
+        extra = {}
+        reasoning_effort = os.getenv('CUSTOM_OPENAI_REASONING_EFFORT')
+        if reasoning_effort:
+            extra['reasoning_effort'] = reasoning_effort
+
         response = await self.client.chat.completions.create(
             model=self.model or CUSTOM_OPENAI_MODEL,
             messages=messages,
             max_tokens=self._MAX_TOKENS // 2,
             temperature=self.temperature,
             top_p=self.top_p,
+            **extra,
         )
 
         self.logger.debug('\n-- GPT Response (raw) --')
