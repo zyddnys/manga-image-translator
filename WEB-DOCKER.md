@@ -22,7 +22,7 @@ docker compose -f docker-compose.web.yml down
 
 ## Switch the translation model or API
 
-The **Translator** menu in the UI defaults to `custom_openai`, which works with any OpenAI-compatible API. Set the API in a `.env` file next to `docker-compose.web.yml`, then run `docker compose -f docker-compose.web.yml up -d`:
+The **Translator** menu in the UI defaults to `custom_openai`, which works with any OpenAI-compatible API. Set the API in `web.env` next to `docker-compose.web.yml`, then run `docker compose -f docker-compose.web.yml up -d`. (The local `.env` is only for the command-line tool, `translate.sh`.)
 
 ```ini
 # another local Ollama model
