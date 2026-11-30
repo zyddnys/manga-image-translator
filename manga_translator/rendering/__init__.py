@@ -8,6 +8,7 @@ from tqdm import tqdm
 
 # from .ballon_extractor import extract_ballon_region
 from . import text_render
+from .bubble_fit import render_horizontal_in_bubbles
 from .text_render_eng import render_textblock_list_eng
 from .text_render_pillow_eng import render_textblock_list_eng as render_textblock_list_eng_pillow
 from ..utils import (
@@ -248,6 +249,13 @@ async def dispatch(
     text_render.set_font(font_path)
     text_regions = list(filter(lambda region: region.translation, text_regions))
 
+    # Horizontal text is fitted inside its speech bubble (see bubble_fit.py); set MT_BUBBLE_FIT=0 for the old layout
+    if os.getenv('MT_BUBBLE_FIT', '1') != '0':
+        horizontal = [r for r in text_regions if _renders_horizontally(r)]
+        img = render_horizontal_in_bubbles(img, horizontal, font_size_fixed, font_size_offset, font_size_minimum,
+                                           hyphenate, render_mask, line_spacing, disable_font_border)
+        text_regions = [r for r in text_regions if not _renders_horizontally(r)]
+
     # Resize regions that are too small
     dst_points_list = resize_regions_to_font_size(img, text_regions, font_size_fixed, font_size_offset, font_size_minimum)
 
@@ -260,6 +268,15 @@ async def dispatch(
             cv2.fillConvexPoly(render_mask, dst_points.astype(np.int32), 1)
         img = render(img, region, dst_points, hyphenate, line_spacing, disable_font_border)
     return img
+
+def _renders_horizontally(region: TextBlock) -> bool:
+    """Same direction decision as render(): forced config direction first, else the region's own direction."""
+    forced = getattr(region, '_direction', None) or 'auto'
+    if forced in ('horizontal', 'h'):
+        return True
+    if forced in ('vertical', 'v'):
+        return False
+    return region.horizontal
 
 def render(
     img,

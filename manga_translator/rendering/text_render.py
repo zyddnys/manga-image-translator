@@ -138,8 +138,9 @@ def CJK_Compatibility_Forms_translate(cdpt: str, direction: int):
 def compact_special_symbols(text: str) -> str:  
     text = text.replace('...', '…')  
     text = text.replace('..', '…')      
-    # Remove half-width and full-width spaces after each punctuation mark
-    pattern = r'([^\w\s])[ \u3000]+'  
+    # Remove half-width and full-width spaces after punctuation when CJK text follows
+    # (keeps the space in Latin text such as "Hey, hey" or "so\u2026 He's")
+    pattern = r'([^\w\s])[ \u3000]+(?=[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef])'
     text = re.sub(pattern, r'\1', text) 
     return text
     
@@ -583,7 +584,9 @@ def put_text_vertical(font_size: int, text: str, h: int, alignment: str, fg: Tup
     x, y, w, h = cv2.boundingRect(canvas_border)
     return line_box[y:y+h, x:x+w]
 
+@functools.lru_cache(maxsize=64)
 def select_hyphenator(lang: str):
+    # Cached: creating a Hyphenator checks/downloads its dictionary over HTTP every time (~0.2 s per call)
     lang = standardize_tag(lang)
     if lang not in HYPHENATOR_LANGUAGES:
         for avail_lang in reversed(HYPHENATOR_LANGUAGES):
