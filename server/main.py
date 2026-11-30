@@ -30,6 +30,24 @@ BASE_DIR = Path(__file__).resolve().parent
 RESULT_ROOT = (BASE_DIR.parent / "result").resolve()
 RESULT_ROOT.mkdir(parents=True, exist_ok=True)
 
+class StripApiPrefix:
+    """Let the React frontend call the API as /api/... (same as its Vite dev proxy) by dropping the prefix."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] in ("http", "websocket") and scope["path"].startswith("/api/"):
+            scope = dict(scope, path=scope["path"][4:], raw_path=scope.get("raw_path", b"")[4:])
+        await self.app(scope, receive, send)
+
+app.add_middleware(StripApiPrefix)
+
+# Built React frontend (front/build/client), served at "/" when present
+FRONT_DIST = Path(os.getenv("MT_FRONT_DIST", str(BASE_DIR.parent / "front" / "build" / "client"))).resolve()
+if (FRONT_DIST / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=str(FRONT_DIST / "assets")), name="front-assets")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -226,6 +244,20 @@ async def batch_images(req: Request, data: BatchTranslateRequest):
 
 @app.get("/", response_class=HTMLResponse,tags=["ui"])
 async def index() -> HTMLResponse:
+    front_index = FRONT_DIST / "index.html"
+    if front_index.is_file():
+        return HTMLResponse(content=front_index.read_text(encoding="utf-8"))
+    return await classic_index()
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    icon = FRONT_DIST / "favicon.ico"
+    if not icon.is_file():
+        raise HTTPException(status_code=404)
+    return FileResponse(icon)
+
+@app.get("/classic", response_class=HTMLResponse, tags=["ui"])
+async def classic_index() -> HTMLResponse:
     script_directory = Path(__file__).parent
     html_file = script_directory / "index.html"
     html_content = html_file.read_text(encoding="utf-8")

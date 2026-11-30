@@ -9,3 +9,12 @@ models/*
 test/testdata/bboxes
 /venv
 .git
+
+# web image: keep local environments, builds and secrets out of the build context
+.venv
+.env
+front/node_modules
+front/build
+front/.react-router
+my-config.json
+web.env

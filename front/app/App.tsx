@@ -15,7 +15,11 @@ import { ImageHandlingArea } from "@/components/ImageHandlingArea";
 import { ImageQueue } from "@/components/ImageQueue";
 import { ResultGallery } from "@/components/ResultGallery";
 import { Header } from "@/components/Header";
-import { loadSettings, saveSettings, loadFinishedImages, addFinishedImage } from "@/utils/localStorage";
+import { loadSettings, saveSettings } from "@/utils/localStorage";
+import { fileKey, filesFromDrop, isImage } from "@/utils/fileKey";
+
+/** How many pages are uploaded/translated at the same time (the server queues the rest). */
+const MAX_PARALLEL_UPLOADS = 2;
 
 export const App: React.FC = () => {
   // State Hooks
@@ -33,9 +37,9 @@ export const App: React.FC = () => {
   // Translation Options State Hooks
   const [detectionResolution, setDetectionResolution] = useState("1536");
   const [textDetector, setTextDetector] = useState("default");
-  const [renderTextDirection, setRenderTextDirection] = useState("auto");
-  const [translator, setTranslator] = useState<TranslatorKey>("youdao");
-  const [targetLanguage, setTargetLanguage] = useState("CHS");
+  const [renderTextDirection, setRenderTextDirection] = useState("horizontal");
+  const [translator, setTranslator] = useState<TranslatorKey>("custom_openai");
+  const [targetLanguage, setTargetLanguage] = useState("ENG");
 
   const [inpaintingSize, setInpaintingSize] = useState("2048");
   const [customUnclipRatio, setCustomUnclipRatio] = useState<number>(2.3);
@@ -62,7 +66,7 @@ export const App: React.FC = () => {
     // Check if all files are finished
     return Array.from(fileStatuses.values()).every((status) => {
       if (!status || status.status === null) return false;
-      return status.status === "finished";
+      return status.status === "finished" || status.status === "error";
     });
   }, [files, fileStatuses]);
 
@@ -81,8 +85,8 @@ export const App: React.FC = () => {
     if (savedSettings.maskDilationOffset) setMaskDilationOffset(savedSettings.maskDilationOffset);
     if (savedSettings.inpainter) setInpainter(savedSettings.inpainter);
 
-    const savedFinishedImages = loadFinishedImages();
-    setFinishedImages(savedFinishedImages);
+    // Finished images are kept for this session only: Blobs cannot be stored in localStorage.
+    localStorage.removeItem("manga-translator-finished-images");
   }, []);
 
   /** Save settings to localStorage whenever they change */
@@ -121,7 +125,7 @@ export const App: React.FC = () => {
         if (item.kind === "file") {
           const pastedFile = item.getAsFile();
           if (pastedFile && imageMimeTypes.includes(pastedFile.type)) {
-            setFiles((prev) => [...prev, pastedFile]);
+            addFiles([pastedFile]);
             break;
           }
         }
@@ -147,28 +151,33 @@ export const App: React.FC = () => {
     setFileStatuses(() => new Map());
   };
 
-  /** ドラッグ＆ドロップ対応 */
-  const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
-    e.preventDefault();
-    const droppedFiles = Array.from(e.dataTransfer?.files || []);
-    const validFiles = droppedFiles.filter((file) =>
-      imageMimeTypes.includes(file.type)
-    );
-    setFiles((prev) => [...prev, ...validFiles]);
+  /** Add files, skipping ones whose relative path is already queued */
+  const addFiles = (newFiles: File[]) => {
+    setFiles((prev) => {
+      const seen = new Set(prev.map(fileKey));
+      const fresh = newFiles.filter((f) => isImage(f) && !seen.has(fileKey(f)));
+      return [...prev, ...fresh];
+    });
   };
 
-  /** ファイル選択時 */
+  /** ドラッグ＆ドロップ対応 (files and whole folders) */
+  const handleDrop = async (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    addFiles(await filesFromDrop(e.dataTransfer));
+  };
+
+  /** ファイル選択時 (file picker or folder picker) */
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = Array.from(e.target.files || []);
-    const validFiles = selectedFiles.filter((file) =>
-      imageMimeTypes.includes(file.type)
+    const selected = Array.from(e.target.files || []).sort((a, b) =>
+      fileKey(a).localeCompare(fileKey(b), undefined, { numeric: true })
     );
-    setFiles((prev) => [...prev, ...validFiles]);
+    addFiles(selected);
+    e.target.value = "";
   };
 
   // Remove file handler
   const removeFile = (fileName: string) => {
-    setFiles((prev) => prev.filter((file) => file.name !== fileName));
+    setFiles((prev) => prev.filter((file) => fileKey(file) !== fileName));
     setFileStatuses((prev) => {
       const newStatuses = new Map(prev);
       newStatuses.delete(fileName);
@@ -193,7 +202,6 @@ export const App: React.FC = () => {
 
   const clearGallery = () => {
     setFinishedImages([]);
-    localStorage.removeItem('manga-translator-finished-images');
   };
 
   /**
@@ -217,6 +225,10 @@ export const App: React.FC = () => {
       },
       render: {
         direction: renderTextDirection,
+      },
+      ocr: {
+        ocr: "mocr",
+        use_mocr_merge: true,
       },
       translator: {
         translator: translator,
@@ -300,11 +312,11 @@ export const App: React.FC = () => {
         if (done || !value) break;
 
         try {
-          const result = await processChunk(value, file.name, fileBuffer);
+          const result = await processChunk(value, fileKey(file), fileBuffer);
           fileBuffer = result.updatedBuffer;
         } catch (error) {
-          console.error(`Error processing chunk for ${file.name}:`, error);
-          updateFileStatus(file.name, {
+          console.error(`Error processing chunk for ${fileKey(file)}:`, error);
+          updateFileStatus(fileKey(file), {
             status: "error",
             error:
               error instanceof Error ? error.message : "Error processing chunk",
@@ -312,8 +324,8 @@ export const App: React.FC = () => {
         }
       }
     } catch (err) {
-      console.error("Error processing file: ", file.name, err);
-      updateFileStatus(file.name, {
+      console.error("Error processing file: ", fileKey(file), err);
+      updateFileStatus(fileKey(file), {
         status: "error",
         error: err instanceof Error ? err.message : "Unknown error",
       });
@@ -324,10 +336,17 @@ export const App: React.FC = () => {
   const processTranslation = async () => {
     const config = buildTranslationConfig();
 
-    // Process all files in parallel
+    // Process files with a small worker pool so large folders don't upload all at once
     try {
+      let next = 0;
+      const worker = async () => {
+        while (next < files.length) {
+          const file = files[next++];
+          await processSingleFileStream(file, config);
+        }
+      };
       await Promise.all(
-        files.map((file) => processSingleFileStream(file, config))
+        Array.from({ length: Math.min(MAX_PARALLEL_UPLOADS, files.length) }, worker)
       );
     } catch (err) {
       console.error("Translation process failed:", err);
@@ -339,7 +358,7 @@ export const App: React.FC = () => {
     // Initialize status for all files
     const newStatuses = new Map();
     files.forEach((file) => {
-      newStatuses.set(file.name, {
+      newStatuses.set(fileKey(file), {
         status: null,
         progress: null,
         queuePos: null,
@@ -405,7 +424,6 @@ export const App: React.FC = () => {
         };
         
         setFinishedImages(prev => [finishedImage, ...prev]);
-        addFinishedImage(finishedImage);
         break;
       case 1: // 翻訳中
         const newStatus = decodedData as StatusKey;

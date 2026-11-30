@@ -1,0 +1,39 @@
+# Manga translator web UI with GPU (NVIDIA Container Runtime) and a local Ollama model.
+#   docker compose -f docker-compose.web.yml up -d --build
+#   open http://localhost:8000
+services:
+  manga-translator-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    image: manga-translator-web:latest
+    container_name: manga-translator-web
+    restart: unless-stopped
+    ports:
+      - "8000:8000"   # only the web server is published; the internal worker (8001) stays inside the container
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    ipc: host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach Ollama on the host (Docker Desktop provides this already)
+    env_file:
+      - web.env   # translator / API settings — edit this file to switch models or use a hosted API
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      # The server does not send its nonce to the internal worker (upstream bug), so the check must be off.
+      # The worker port is not published, so this does not expose anything outside the container.
+      MT_WEB_NONCE: "None"
+    volumes:
+      - mit-models:/app/models
+      - mit-hf-cache:/root/.cache/huggingface
+
+volumes:
+  mit-models:
+  mit-hf-cache:

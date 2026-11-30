@@ -1,0 +1,47 @@
+# Web mode image: FastAPI server + React frontend (drag & drop → translate → download .zip), CUDA via the NVIDIA runtime.
+# Build:  docker compose -f docker-compose.web.yml build
+# Run:    docker compose -f docker-compose.web.yml up -d   →  http://localhost:8000
+
+# ---- Stage 1: build the React frontend as static files ----
+FROM node:lts-alpine AS front
+WORKDIR /front
+COPY front/package.json front/package-lock.json ./
+RUN npm ci --silent
+COPY front/ ./
+RUN npm run build
+
+# ---- Stage 2: Python runtime with CUDA ----
+FROM pytorch/pytorch:2.14.1-cuda12.6-cudnn9-runtime
+
+WORKDIR /app
+ENV VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:${PATH}" \
+    PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1 \
+    HF_HOME=/root/.cache/huggingface
+
+COPY requirements.txt /app/requirements.txt
+
+# Same dependency setup as the project's Dockerfile (g++/git are only needed to build pydensecrf).
+RUN export TZ=Etc/UTC \
+    && apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
+        g++ git python3-venv ffmpeg libsm6 libxext6 libvulkan1 curl \
+    && python -m venv --system-site-packages "${VIRTUAL_ENV}" \
+    && pip install --no-cache-dir -r /app/requirements.txt spin==0.19 \
+    && apt-get remove g++ git --yes \
+    && apt-get autoremove --yes \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt
+
+COPY . /app
+COPY --from=front /front/build/client /app/front/build/client
+
+# Models are downloaded on first use into volumes (/app/models and the Hugging Face cache),
+# so the image stays small and downloads survive container rebuilds.
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s \
+    CMD curl -fs -X POST http://localhost:8000/queue-size || exit 1
+
+ENTRYPOINT ["python", "server/main.py"]
+CMD ["--use-gpu", "--host", "0.0.0.0", "--port", "8000"]

@@ -3,6 +3,8 @@ import { Icon } from "@iconify/react";
 import { fetchStatusText } from "@/utils/fetchStatusText";
 import type { FileStatus } from "@/types";
 import PreviewImage from "./PreviewImage";
+import { fileKey } from "@/utils/fileKey";
+import { downloadBlob, downloadResultsZip } from "@/utils/zipResults";
 export interface ImageHandlingAreaProps {
   files: File[];
   fileStatuses: Map<string, FileStatus>;
@@ -30,9 +32,23 @@ export const ImageHandlingArea: React.FC<ImageHandlingAreaProps> = ({
   clearForm,
   removeFile,
 }) => {
-  if (files.length > 0) {
-    console.log("UploadArea rendering", fileStatuses.get(files[0].name));
-  }
+  const [zipping, setZipping] = React.useState(false);
+  const finished = files
+    .map((file) => ({ path: fileKey(file), blob: fileStatuses.get(fileKey(file))?.result }))
+    .filter((r): r is { path: string; blob: Blob } => r.blob instanceof Blob);
+  const failedCount = files.filter((f) => fileStatuses.get(fileKey(f))?.status === "error").length;
+
+  const downloadAll = async () => {
+    setZipping(true);
+    try {
+      // Name the zip after the top-level folder when everything came from one folder
+      const roots = new Set(finished.map((r) => r.path.split("/")[0]));
+      const single = roots.size === 1 && finished[0]?.path.includes("/");
+      await downloadResultsZip(finished, `${single ? [...roots][0] : "manga"}-translated.zip`);
+    } finally {
+      setZipping(false);
+    }
+  };
   return (
     <div className="space-y-4 max-w-[1200px] mx-auto">
       {!isProcessing && !isProcessingAllFinished && (
@@ -52,7 +68,19 @@ export const ImageHandlingArea: React.FC<ImageHandlingAreaProps> = ({
                 className="w-8 h-8 mx-auto text-gray-500"
               />
               <div className="mt-2 text-gray-600">
-                Drop images here or click to select and upload images
+                Drop images or whole folders here, or click to select images
+              </div>
+              <div className="mt-3">
+                <button
+                  type="button"
+                  className="px-4 py-2 text-sm bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById("folder")?.click();
+                  }}
+                >
+                  Select folder…
+                </button>
               </div>
             </div>
             <input
@@ -64,6 +92,14 @@ export const ImageHandlingArea: React.FC<ImageHandlingAreaProps> = ({
               onChange={handleFileChange}
             />
           </label>
+          <input
+            id="folder"
+            type="file"
+            multiple
+            className="hidden"
+            onChange={handleFileChange}
+            {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
+          />
         </form>
       )}
       {/* Image grid */}
@@ -71,15 +107,16 @@ export const ImageHandlingArea: React.FC<ImageHandlingAreaProps> = ({
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
             {files.map((file) => {
-              const status = fileStatuses.get(file.name);
+              const key = fileKey(file);
+              const status = fileStatuses.get(key);
               return (
-                <div key={file.name} className="relative">
+                <div key={key} className="relative">
                   <div className="relative w-full min-h-[400px] max-h-[600px] group">
                     {/* Delete button - displayed when uploading */}
                     {!isProcessing && !isProcessingAllFinished && (
                       <button
                         type="button"
-                        onClick={() => removeFile(file.name)}
+                        onClick={() => removeFile(key)}
                         className="absolute top-2 right-2 z-10 p-2 bg-red-500 rounded-lg text-white opacity-75 group-hover:opacity-100 transition-opacity hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                       >
                         <Icon icon="carbon:trash-can" className="w-5 h-5" />
@@ -108,18 +145,26 @@ export const ImageHandlingArea: React.FC<ImageHandlingAreaProps> = ({
 
                   {/* File info */}
                   <div className="mt-3 flex justify-between items-center px-2">
-                    <div className="text-base truncate max-w-[80%] text-gray-700">
-                      {file.name}
+                    <div className="text-base truncate max-w-[70%] text-gray-700" title={key}>
+                      {key}
                     </div>
                     {status?.error ? (
                       <div className="text-red-500 text-base flex items-center">
                         <Icon icon="carbon:warning" className="w-5 h-5 mr-1" />
                         Error
                       </div>
-                    ) : status?.status === "finished" ? (
-                      <div className="text-green-500 flex items-center">
+                    ) : status?.status === "finished" && status.result ? (
+                      <button
+                        type="button"
+                        title="Download this page"
+                        className="text-green-600 flex items-center gap-1 hover:text-green-800"
+                        onClick={() =>
+                          downloadBlob(status.result as Blob, key.split("/").pop()!.replace(/\.[^.]+$/, "") + ".png")
+                        }
+                      >
                         <Icon icon="carbon:checkmark" className="w-5 h-5" />
-                      </div>
+                        <Icon icon="carbon:download" className="w-5 h-5" />
+                      </button>
                     ) : null}
                   </div>
                 </div>
@@ -136,6 +181,18 @@ export const ImageHandlingArea: React.FC<ImageHandlingAreaProps> = ({
               onClick={handleSubmit}
             >
               Translate All Images
+            </button>
+          )}
+          {finished.length > 0 && (
+            <button
+              type="button"
+              onClick={downloadAll}
+              disabled={zipping}
+              className="w-full mt-8 py-4 px-6 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-lg disabled:opacity-60"
+            >
+              {zipping
+                ? "Preparing .zip…"
+                : `Download all (${finished.length} of ${files.length}${failedCount ? `, ${failedCount} failed` : ""}) as .zip`}
             </button>
           )}
           {isProcessingAllFinished && (
