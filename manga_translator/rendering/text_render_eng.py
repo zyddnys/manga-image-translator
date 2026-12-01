@@ -351,7 +351,6 @@ def render_textblock_list_eng(
     r"""
     Args:
         downscale_constraint (float, optional): minimum scaling down ratio, prevent rendered text from being too small
-        ref_textballon (bool, optional): take text balloons as reference for text layout. 
         original_img (np.ndarray, optional): original image used to extract text balloons.
     """
 
