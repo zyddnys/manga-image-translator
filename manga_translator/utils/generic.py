@@ -228,7 +228,7 @@ def load_image(img: Image.Image) -> Tuple[np.ndarray, Optional[Image.Image]]:
         alpha_ch = img.split()[3]
         background.paste(img, mask = alpha_ch)  # 3 is the alpha channel
         return np.array(background), alpha_ch
-    elif img.mode == 'P':
+    elif img.mode in ('P', 'LA'):
         img = img.convert('RGBA')
         img.load()  # needed for split()
         background = Image.new('RGB', img.size, (255, 255, 255))
