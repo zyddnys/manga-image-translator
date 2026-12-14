@@ -58,3 +58,8 @@ CUSTOM_OPENAI_MODEL_CONF = os.getenv('CUSTOM_OPENAI_MODEL_CONF', '') # e.g "qwen
 API_ROUTE_API_KEY = os.getenv('API_ROUTE_API_KEY', '')
 API_ROUTE_API_BASE = os.getenv('API_ROUTE_API_BASE', 'https://global.api-route.com/v1')
 API_ROUTE_MODEL = os.getenv('API_ROUTE_MODEL', 'gpt-6.1-sol')
+
+# Impact Relay
+IMPACT_RELAY_API_KEY = os.getenv('IMPACT_RELAY_API_KEY', '')
+IMPACT_RELAY_API_BASE = os.getenv('IMPACT_RELAY_API_BASE', 'https://api.impact-relay.com/v1')
+IMPACT_RELAY_MODEL = os.getenv('IMPACT_RELAY_MODEL', 'gemini-3.8-flash')  # Full list: https://api.impact-relay.com/v1/models
