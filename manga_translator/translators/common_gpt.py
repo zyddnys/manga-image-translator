@@ -462,7 +462,7 @@ class _CommonGPTTranslator_JSON:
         Assists with backwards compatiblity for `<|ID|>`-based samples.
         
         Args:
-            input_data: Text samples, keyed by `<|ID|>` tags
+            text: Text samples, keyed by `<|ID|>` tags
             
         Returns:
             Text samples stored as a TranslationList
@@ -487,7 +487,7 @@ class _CommonGPTTranslator_JSON:
         Convert list text values to TranslationList format.
         
         Args:
-            input_data: List of text samples
+            vals: List of text samples
             
         Returns:
             Text samples stored as a TranslationList
