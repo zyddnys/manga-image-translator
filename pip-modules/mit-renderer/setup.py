@@ -10,6 +10,7 @@ FILES = {
     "ballon_extractor.py": "manga_translator/rendering/ballon_extractor.py",
     "text_render_eng.py": "manga_translator/rendering/text_render_eng.py",
     "text_render.py": "manga_translator/rendering/text_render.py",
+    "layout.py": "manga_translator/rendering/layout.py",
     "utils/textblock.py": "manga_translator/utils/textblock.py",
     "utils/generic2.py": "manga_translator/utils/generic2.py",
 }

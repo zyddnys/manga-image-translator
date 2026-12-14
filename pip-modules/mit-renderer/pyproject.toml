@@ -21,6 +21,7 @@ dependencies = [
     "numpy",
     "opencv-python",
     "langcodes",
+    "regex",
     "pyhyphen",
     "freetype-py",
     "shapely",

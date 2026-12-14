@@ -165,7 +165,7 @@ class RenderConfig(BaseModel):
     font_size_offset: int = 0
     """Offset font size by a given amount, positive number increase font size and vice versa"""
     font_size_minimum: int = -1
-    """Minimum output font size. Default is image_sides_sum/200"""
+    """Minimum starting font size before fitting. Default is image_sides_sum/200."""
     direction: Direction = Direction.auto
     """Force text to be rendered horizontally/vertically/none"""
     uppercase: bool = False
@@ -178,7 +178,7 @@ class RenderConfig(BaseModel):
     """If renderer should be splitting up words using a hyphen character (-)"""
     font_color: Optional[str] = None
     """Overwrite the text fg/bg color detected by the OCR model. Use hex string without the "#" such as FFFFFF for a white foreground or FFFFFF:000000 to also have a black background around the text."""
-    line_spacing: Optional[int] = None
+    line_spacing: Optional[float] = None
     """Line spacing is font_size * this value. Default is 0.01 for horizontal text and 0.2 for vertical."""
     font_size: Optional[int] = None
     """Use fixed font size for rendering"""

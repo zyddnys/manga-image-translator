@@ -83,7 +83,7 @@ def render_lines(
     line_box = add_color(canvas_text, fg, canvas_border, bg)
 
     # rect
-    x, y, width, height = cv2.boundingRect(canvas_border)
+    x, y, width, height = cv2.boundingRect(line_box[:, :, 3])
     return Image.fromarray(line_box[y:y+height, x:x+width])
 
     # c = Image.new('RGBA', (canvas_w, canvas_h), color = (0, 0, 0, 0))
@@ -357,7 +357,7 @@ def render_textblock_list_eng(
 
     def calculate_font_values(font_size: int, words: List[str]):
         font_size = int(font_size)
-        sw = int(font_size * stroke_width)
+        sw = 0 if disable_font_border else int(font_size * stroke_width)
         line_height = int(font_size * 0.8)
         delimiter_glyph = get_char_glyph(delimiter, font_size, 0)
         delimiter_len = delimiter_glyph.advance.x >> 6

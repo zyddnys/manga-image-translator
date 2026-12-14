@@ -32,7 +32,7 @@ from .upscaling import dispatch as dispatch_upscaling, prepare as prepare_upscal
 from .ocr import dispatch as dispatch_ocr, prepare as prepare_ocr, unload as unload_ocr
 from .textline_merge import dispatch as dispatch_textline_merge
 from .mask_refinement import dispatch as dispatch_mask_refinement
-from .inpainting import dispatch as dispatch_inpainting, prepare as prepare_inpainting, unload as unload_inpainting
+from .inpainting import clean_balloon_residue, dispatch as dispatch_inpainting, prepare as prepare_inpainting, unload as unload_inpainting
 from .translators import (
     dispatch as dispatch_translation,
     prepare as prepare_translation,
@@ -1157,7 +1157,8 @@ class MangaTranslator:
         ]
 
         for region in ctx.text_regions:
-            if region.text and region.translation:
+            # Keep apostrophes and quotation marks intact in non-CJK dialogue.
+            if region.text and region.translation and region.target_lang in ('CHS', 'CHT', 'JPN'):
                 if '『' in region.text and '』' in region.text:
                     quote_type = '『』'
                 elif '「' in region.text and '」' in region.text:
@@ -1360,8 +1361,11 @@ class MangaTranslator:
     async def _run_inpainting(self, config: Config, ctx: Context):
         current_time = time.time()
         self._model_usage_timestamps[("inpainting", config.inpainter.inpainter)] = current_time
-        return await dispatch_inpainting(config.inpainter.inpainter, ctx.img_rgb, ctx.mask, config.inpainter, config.inpainter.inpainting_size, self.device,
-                                         self.verbose)
+        image = await dispatch_inpainting(config.inpainter.inpainter, ctx.img_rgb, ctx.mask, config.inpainter,
+                                          config.inpainter.inpainting_size, self.device, self.verbose)
+        if config.render.renderer == Renderer.default and config.inpainter.inpainter in (Inpainter.lama_large, Inpainter.lama_mpe):
+            clean_balloon_residue(image, ctx.mask, ctx.text_regions)
+        return image
 
     async def _run_text_rendering(self, config: Config, ctx: Context):
         current_time = time.time()
@@ -1373,11 +1377,13 @@ class MangaTranslator:
             if config.render.renderer == Renderer.manga2EngPillow:
                 output = await dispatch_eng_render_pillow(ctx.img_inpainted, ctx.img_rgb, ctx.text_regions, self.font_path, config.render.line_spacing)
             else:
-                output = await dispatch_eng_render(ctx.img_inpainted, ctx.img_rgb, ctx.text_regions, self.font_path, config.render.line_spacing)
+                output = await dispatch_eng_render(ctx.img_inpainted, ctx.img_rgb, ctx.text_regions, self.font_path,
+                                                   config.render.line_spacing, config.render.disable_font_border)
         else:
             output = await dispatch_rendering(ctx.img_inpainted, ctx.text_regions, self.font_path, config.render.font_size,
                                               config.render.font_size_offset,
-                                              config.render.font_size_minimum, not config.render.no_hyphenation, ctx.render_mask, config.render.line_spacing)
+                                              config.render.font_size_minimum, not config.render.no_hyphenation,
+                                              ctx.render_mask, config.render.line_spacing, config.render.disable_font_border)
         return output
 
     def _result_path(self, path: str) -> str:
@@ -2392,7 +2398,7 @@ class MangaTranslator:
         ]
 
         for region in ctx.text_regions:
-            if region.text and region.translation:
+            if region.text and region.translation and region.target_lang in ('CHS', 'CHT', 'JPN'):
                 # 引号处理逻辑
                 if '『' in region.text and '』' in region.text:
                     quote_type = '『』'

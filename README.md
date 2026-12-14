@@ -714,7 +714,7 @@ An example config file can be found in example/config-example.json
         "line_spacing": {
           "anyOf": [
             {
-              "type": "integer"
+              "type": "number"
             },
             {
               "type": "null"
@@ -998,12 +998,20 @@ An example config file can be found in example/config-example.json
 </details>
 
 #### Render Options
+
+The default renderer balances dialogue across lines or vertical columns and preserves explicit line breaks.
+It checks the cleared space around the text before widening a block. If the translation still does not fit,
+it scales the lettering down proportionally. The requested font size and minimum apply before this fit.
+English uses Anime Ace v3 and Simplified Chinese uses Microsoft YaHei. Use `--font-path` to choose a different font.
+With LaMa Large or LaMa MPE, the default renderer also clears small leftover marks inside masked text lines
+when the surrounding balloon is uniformly white.
+
 ```
 renderer          Renders translated text from manga and does additional typesetting. Will override some other param options
 alignment         Align rendered text
 disable_font_border Disable font border
 font_size_offset  Offset for font size, positive increases font size, negative decreases
-font_size_minimum Minimum output font size. Defaults to image longer side / 200
+font_size_minimum Minimum starting font size. The automatic value (-1) is (image width + height) / 200
 direction         Force horizontal/vertical text rendering or not specify
 uppercase         Converts text to uppercase
 lowercase         Converts text to lowercase

@@ -345,6 +345,10 @@ class TextBlock(object):
     @property
     def direction(self):
         """Render direction determined through used language or aspect ratio."""
+        if self._direction == 'horizontal':
+            return 'h'
+        if self._direction == 'vertical':
+            return 'v'
         if self._direction not in ('h', 'v', 'hr', 'vr'):
             d = LANGUAGE_ORIENTATION_PRESETS.get(self.target_lang)
             if d in ('h', 'v', 'hr', 'vr'):

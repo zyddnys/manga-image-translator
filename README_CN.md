@@ -707,7 +707,7 @@ shared              以 API 模式运行
         "line_spacing": {
           "anyOf": [
             {
-              "type": "integer"
+              "type": "number"
             },
             {
               "type": "null"
@@ -989,12 +989,18 @@ shared              以 API 模式运行
 </details>   
 
 #### 渲染参数
+
+默认渲染器会保留手动换行，并平衡横排行宽或竖排列高。扩大文本框前会先检查周围的留白。
+如果译文仍然放不下，渲染器会等比例缩小文字。固定字号和最小字号用于确定缩放前的字号。
+简体中文默认使用微软雅黑，英语默认使用 Anime Ace v3。可通过 `--font-path` 指定其他字体。
+配合 LaMa Large 或 LaMa MPE 使用时，如果文字周围是均匀的白底，默认渲染器还会清除文字行内修复蒙版覆盖的小块残影。
+
 ```
 renderer          渲染从漫画翻译的文本，并进行额外的排版处理。会忽略某些其他参数选项
 alignment         对齐渲染的文本
 disable_font_border 禁用字体边框
 font_size_offset  字体大小偏移量，正数增加字体大小，负数减小字体大小
-font_size_minimum 最小输出字体大小。默认值为图像边长和/200
+font_size_minimum 最小起始字号。自动模式（-1）取图像宽高之和除以 200
 direction         强制文本水平/垂直渲染或不指定
 uppercase         将文本转换为大写
 lowercase         将文本转换为小写
