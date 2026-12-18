@@ -32,7 +32,10 @@ class ConfigLoader:
         return sys.executable
 
     def _load_backend_schema(self):
-        if os.path.exists(self.cache_path):
+        config_py = os.path.join(self.project_base_dir, "manga_translator", "config.py")
+        cache_fresh = (os.path.exists(self.cache_path) and os.path.exists(config_py)
+                       and os.path.getmtime(self.cache_path) >= os.path.getmtime(config_py))
+        if cache_fresh:
             try:
                 with open(self.cache_path, 'r', encoding='utf-8') as f:
                     print("[ConfigLoader] Loading schema from cache...")
@@ -136,7 +139,7 @@ class ConfigLoader:
 
         # 2. Gather all nested properties from complex types (e.g., DetectorConfig)
         for prop in root_props.values():
-            ref_path = prop.get("allOf", [{}])[0].get('$ref')
+            ref_path = prop.get('$ref') or prop.get("allOf", [{}])[0].get('$ref')
             if ref_path:
                 config_def = self._get_definition_from_ref(ref_path)
                 if config_def and "properties" in config_def:
@@ -155,7 +158,7 @@ class ConfigLoader:
             # Add enum values (for dropdowns) if they exist
             prop_def = all_properties.get(key)
             if prop_def and isinstance(prop_def, dict):
-                ref_path = prop_def.get("allOf", [{}])[0].get('$ref')
+                ref_path = prop_def.get('$ref') or prop_def.get("allOf", [{}])[0].get('$ref')
                 if ref_path:
                     enum_def = self._get_definition_from_ref(ref_path)
                     if enum_def and "enum" in enum_def:
