@@ -8,6 +8,7 @@
 # ===============================================================
 
 import os
+import re
 import sys
 import shutil
 import threading
@@ -2290,6 +2291,14 @@ class TranslatorStudioApp(QMainWindow):
 
             # Skip font_family, it's handled manually below
             if key == 'font_family':
+                continue
+
+            # The backend reads these only on the root Config
+            if key in ('filter_text', 'kernel_size', 'mask_dilation_offset', 'pre_dict_path', 'post_dict_path'):
+                if key == 'filter_text':
+                    value = '|'.join(re.escape(p.strip()) for p in str(value).split(',') if p.strip())
+                    if not value: continue
+                final_config[key] = value
                 continue
 
             group = prop_info.get("group", "")
