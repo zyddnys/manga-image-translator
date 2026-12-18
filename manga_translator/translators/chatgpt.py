@@ -23,6 +23,11 @@ class OpenAITranslator(ConfigGPT, CommonTranslator):
     # 类级别的标志，用于跟踪是否已经显示过术语表警告
     _glossary_warning_shown = False
 
+    # 模型拒绝 temperature/top_p 后置位，避免每批次重试 / set once model rejects sampling params
+    _drop_sampling_params = False
+    # Set once the model rejects reasoning_effort (non-reasoning models such as chat-latest).
+    _drop_reasoning_effort = False
+
     # ---- 关键参数 ----
     _MAX_REQUESTS_PER_MINUTE = 0
     _TIMEOUT = 999                # 每次请求的超时时间
@@ -606,15 +611,34 @@ class OpenAITranslator(ConfigGPT, CommonTranslator):
         
 
         # 发起请求 / Initiate the request
-        response = await self.client.chat.completions.create(
+        kwargs = dict(
             model=OPENAI_MODEL,
             messages=messages,
             max_completion_tokens=self._MAX_TOKENS // 2,
-            reasoning_effort="none",
-            temperature=self.temperature,
-            top_p=self.top_p,
             timeout=self._TIMEOUT
         )
+        if not OpenAITranslator._drop_reasoning_effort:
+            kwargs.update(reasoning_effort="none")
+        # gpt-5 / o-series 只接受默认采样参数 / newer models reject temperature & top_p
+        if not OpenAITranslator._drop_sampling_params:
+            kwargs.update(temperature=self.temperature, top_p=self.top_p)
+        while True:
+            try:
+                response = await self.client.chat.completions.create(**kwargs)
+                break
+            except openai.BadRequestError as e:
+                # Each retry removes a rejected parameter, so the loop ends after at most two retries.
+                if 'reasoning_effort' in str(e) and 'reasoning_effort' in kwargs:
+                    self.logger.warning(f'{OPENAI_MODEL} rejects reasoning_effort; retrying without it.')
+                    OpenAITranslator._drop_reasoning_effort = True
+                    kwargs.pop('reasoning_effort')
+                elif ('temperature' in str(e) or 'top_p' in str(e)) and 'temperature' in kwargs:
+                    self.logger.warning(f'{OPENAI_MODEL} rejects temperature/top_p; retrying with model defaults.')
+                    OpenAITranslator._drop_sampling_params = True
+                    kwargs.pop('temperature', None)
+                    kwargs.pop('top_p', None)
+                else:
+                    raise
 
         if not response.choices:
             raise ValueError("Empty response from OpenAI API")
