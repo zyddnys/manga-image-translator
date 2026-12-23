@@ -129,14 +129,14 @@ class GeminiTranslator(CommonGPTTranslator):
         Start Section:
             Validate `GEMINI_MODEL` specification and determine supported capabilities.
         '''
-        model_names = [aModel.name.lstrip('models/') for aModel in model_list]
+        model_names = [aModel.name.removeprefix('models/') for aModel in model_list]
         if  f"{GEMINI_MODEL}" not in model_names:
             self.logger.error(f"Model: '{GEMINI_MODEL}' was not found in the model list.\n" +
                                 "Please ensure you set the key: GEMINI_MODEL to one of the following values:"
                             )
             self.logger.error('\n'.join(mName for mName in model_names))
 
-            raise
+            raise ValueError(f"Model '{GEMINI_MODEL}' was not found in the model list.")
         
         # Use index of model name to get full model info
         model_info = model_list[model_names.index(GEMINI_MODEL)]
@@ -149,7 +149,7 @@ class GeminiTranslator(CommonGPTTranslator):
             Made into a function purely to help with code readability.
             """
             # List of models that support content caching:
-            canCacheModels=[m.name.lstrip('models/')
+            canCacheModels=[m.name.removeprefix('models/')
                             for m in model_list
                                 if 'createCachedContent' in m.supported_actions
                         ]
