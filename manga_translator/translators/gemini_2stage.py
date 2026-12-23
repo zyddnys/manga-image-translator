@@ -7,7 +7,7 @@ from loguru import logger
 from openai import OpenAI
 from PIL import Image
 from manga_translator.utils import is_valuable_text
-from .common import CommonTranslator
+from .common import CommonTranslator, MissingAPIKeyException
 from ..utils import Context
 from .keys import GEMINI_API_KEY, GEMINI_MODEL, TOGETHER_API_KEY, TOGETHER_VL_MODEL
 
@@ -73,6 +73,10 @@ class Gemini2StageTranslator(CommonTranslator):
 
     def __init__(self, max_tokens = 16000, refine_temperature = 0.0, translate_temperature = 0.1):
         super().__init__()
+        if not TOGETHER_API_KEY:
+            raise MissingAPIKeyException('TOGETHER_API_KEY environment variable required')
+        if not GEMINI_API_KEY:
+            raise MissingAPIKeyException('GEMINI_API_KEY environment variable required')
         self.client = OpenAI(api_key=TOGETHER_API_KEY, base_url="https://api.together.xyz/v1")
         self.client2 = OpenAI(api_key=GEMINI_API_KEY, base_url="https://generativelanguage.googleapis.com/v1beta/openai/")
         self.refine_model, self.translate_model = TOGETHER_VL_MODEL, GEMINI_MODEL
