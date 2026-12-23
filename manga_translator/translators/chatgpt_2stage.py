@@ -1234,11 +1234,16 @@ class ChatGPT2StageTranslator(OpenAITranslator):
 
                 # Extract texts and create position mapping
                 for region in corrected_regions:
-                    original_bbox_id = region.get('original_bbox_id', 0)
+                    original_bbox_id = region.get('original_bbox_id')
+                    if type(original_bbox_id) is not int:
+                        raise ValueError('Expected an integer original_bbox_id for every batch region')
                     corrected_text = region.get('corrected_text', region.get('text', ''))
 
                     reordered_texts.append(corrected_text)
                     original_position_mapping.append(original_bbox_id)
+
+            if sorted(original_position_mapping) != list(range(len(fallback_queries))):
+                raise ValueError('Batch OCR must return each original_bbox_id exactly once')
 
             self.logger.debug(f"Parsed batch JSON: {len(reordered_texts)} texts with position mapping: {original_position_mapping}")
             return reordered_texts, original_position_mapping

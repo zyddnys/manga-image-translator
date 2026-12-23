@@ -148,6 +148,27 @@ async def test_ocr_and_translation_use_luna_and_preserve_reading_order(make_tran
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize('bbox_ids', [[0, 0], [0], [0, -1], [0, 2], [0, True]])
+async def test_invalid_batch_ocr_mapping_keeps_all_original_queries(make_translator, bbox_ids):
+    images = [
+        {'image_index': index, 'corrected_regions': [
+            {'reading_order': 0, 'original_bbox_id': bbox_id, 'corrected_text': '誤'}
+        ]}
+        for index, bbox_id in enumerate(bbox_ids)
+    ]
+    translator, requests = make_translator(
+        [json.dumps({'batch_results': images}), '<|1|>One\n<|2|>Two'], chatgpt_2stage.ChatGPT2StageTranslator,
+    )
+    context = page(['一', '二'])
+    context.batch_contexts = [page(['一']), page(['二'])]
+
+    assert await translator._translate('JPN', 'ENG', ['一', '二'], context) == ['One', 'Two']
+    content = requests[1]['messages'][-1]['content']
+    prompt = next(item['text'] for item in content if item['type'] == 'text')
+    assert '一' in prompt and '二' in prompt and '誤' not in prompt
+
+
+@pytest.mark.asyncio
 async def test_ocr_failure_keeps_original_text_without_switching_model(make_translator):
     translator, requests = make_translator(
         ['I cannot assist with that.', '<|1|>One'], chatgpt_2stage.ChatGPT2StageTranslator,
