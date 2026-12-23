@@ -53,10 +53,11 @@ class DeepseekTranslator(CommonGPTTranslator):
         # Initialize the token counter
         self.tokenizer = deepseekTokenCounter()
 
-        self.client = openai.AsyncOpenAI(api_key=openai.api_key or DEEPSEEK_API_KEY)
-        if not self.client.api_key and check_openai_key:
+        api_key = openai.api_key or DEEPSEEK_API_KEY
+        if not api_key and check_openai_key:
             raise MissingAPIKeyException('DEEPSEEK_API_KEY environment variable required')
-            
+
+        self.client = openai.AsyncOpenAI(api_key=api_key)
         self.client.base_url = DEEPSEEK_API_BASE
         self.token_count = 0
         self.token_count_last = 0
