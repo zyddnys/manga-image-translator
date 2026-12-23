@@ -8,6 +8,7 @@ from manga_translator.translators import (
     dispatch,
 )
 from manga_translator.translators.common import LanguageUnsupportedException
+from manga_translator.translators.keys import CUSTOM_OPENAI_MODEL
 
 @pytest.mark.asyncio
 async def test_mixed_languages():
@@ -41,6 +42,9 @@ async def test_online_translators():
     queries = ['僕はアイネと共に一度、宿の方に戻った', '改めて直面するのは部屋の問題――部屋のベッドが一つでは、さすがに狭すぎるだろう。']
     for key in TRANSLATORS:
         if issubclass(TRANSLATORS[key], OfflineTranslator):
+            continue
+        # custom_openai has no default model
+        if key == 'custom_openai' and not CUSTOM_OPENAI_MODEL:
             continue
         try:
             chain = TranslatorChain(f'{key}:ENG')
