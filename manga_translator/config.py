@@ -289,8 +289,15 @@ class DetectorConfig(BaseModel):
     """Applies gamma correction for detection. Might improve detection."""
     box_threshold: float = 0.7
     """Threshold for bbox generation"""
-    unclip_ratio: float = 2.3
-    """How much to extend text skeleton to form bounding box"""
+    unclip_ratio: float = Field(
+        default=2.3,
+        description="Text box expansion before OCR. If omitted, CTD uses 1.5 and the default detector uses 2.3.",
+    )
+
+    def model_post_init(self, __context: Any) -> None:
+        # Preserve CTD's original box size unless the user sets a ratio.
+        if self.detector == Detector.ctd and 'unclip_ratio' not in self.model_fields_set:
+            self.unclip_ratio = 1.5
 
 class InpainterConfig(BaseModel):
     inpainter: Inpainter = Inpainter.lama_large
@@ -317,8 +324,11 @@ class OcrConfig(BaseModel):
     """Minimum text length of a text region"""
     ignore_bubble: int = 0
     """The threshold for ignoring text in non bubble areas, with valid values ranging from 1 to 50, does not ignore others. Recommendation 5 to 10. If it is too low, normal bubble areas may be ignored, and if it is too large, non bubble areas may be considered normal bubbles"""
-    prob: float | None = None
-    """Minimum probability of a text region to be considered valid. If None, uses the model default."""
+    prob: float | None = Field(
+        default=None,
+        description="Minimum OCR confidence for 32px, 48px and 48px_ctc. Use 0 to disable "
+                    "confidence filtering or omit to use the model default.",
+    )
 
 class Config(BaseModel):
     # General

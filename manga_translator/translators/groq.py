@@ -13,7 +13,7 @@ class GroqTranslator(CommonTranslator):
         'POL': 'Polish', 'PTB': 'Brazilian Portuguese', 'ROM': 'Romanian', 'RUS': 'Russian',
         'ESP': 'Spanish', 'TRK': 'Turkish', 'UKR': 'Ukrainian', 'VIN': 'Vietnamese',
         'CNR': 'Montenegrin', 'SRP': 'Serbian', 'HRV': 'Croatian', 'ARA': 'Arabic',
-        'THA': 'Thai', 'IND': 'Indonesian'
+        'THA': 'Thai', 'IND': 'Indonesian', 'FIN': 'Finnish'
     }
 
     # API rate limiting and retry settings

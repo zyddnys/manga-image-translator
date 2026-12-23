@@ -260,6 +260,9 @@ def start_translator_client_proc(host: str, port: int, nonce: str, params: Names
         cmds.append('--verbose')
     if params.models_ttl:
         cmds.append('--models-ttl=%s' % params.models_ttl)
+    if getattr(params, 'font_path', None):
+        # The worker starts in the project root, which may differ from the server's cwd.
+        cmds.extend(['--font-path', os.path.abspath(params.font_path)])
     if getattr(params, 'pre_dict', None):
         cmds.extend(['--pre-dict', params.pre_dict])
     if getattr(params, 'post_dict', None):

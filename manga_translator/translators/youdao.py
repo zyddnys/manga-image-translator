@@ -23,6 +23,7 @@ class YoudaoTranslator(CommonTranslator):
         'VIN': 'vi',
         'CSY': 'cs',
         'NLD': 'nl',
+        'FIN': 'fi',
         'FRA': 'fr',
         'DEU': 'de',
         'HUN': 'hu',

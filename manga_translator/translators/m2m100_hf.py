@@ -5,7 +5,7 @@ from langdetect import detect
 from .common import OfflineTranslator
 
 ISO_639_1_TO_M2M100 = {
-    'zh': 'zh', 'cs': 'cs', 'nl': 'nl', 'en': 'en', 'fr': 'fr', 'de': 'de',
+    'zh': 'zh', 'cs': 'cs', 'nl': 'nl', 'en': 'en', 'fi': 'fi', 'fr': 'fr', 'de': 'de',
     'hu': 'hu', 'it': 'it', 'ja': 'ja', 'ko': 'ko', 'pl': 'pl', 'pt': 'pt',
     'ro': 'ro', 'ru': 'ru', 'es': 'es', 'tr': 'tr', 'uk': 'uk', 'vi': 'vi',
     'ar': 'ar', 'sr': 'sr', 'hr': 'hr', 'th': 'th', 'id': 'id'
@@ -13,7 +13,7 @@ ISO_639_1_TO_M2M100 = {
 
 class M2M100HFTranslator(OfflineTranslator):
     _LANGUAGE_CODE_MAP = {
-        'CHS': 'zh', 'CHT': 'zh', 'CSY': 'cs', 'NLD': 'nl', 'ENG': 'en',
+        'CHS': 'zh', 'CHT': 'zh', 'CSY': 'cs', 'NLD': 'nl', 'ENG': 'en', 'FIN': 'fi',
         'FRA': 'fr', 'DEU': 'de', 'HUN': 'hu', 'ITA': 'it', 'JPN': 'ja',
         'KOR': 'ko', 'PLK': 'pl', 'PTB': 'pt', 'ROM': 'ro', 'RUS': 'ru',
         'ESP': 'es', 'TRK': 'tr', 'UKR': 'uk', 'VIN': 'vi', 'ARA': 'ar',

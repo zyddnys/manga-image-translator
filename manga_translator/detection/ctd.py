@@ -99,7 +99,6 @@ class ComicTextDetector(OfflineDetector):
         self.half = half
         self.conf_thresh = conf_thresh
         self.nms_thresh = nms_thresh
-        self.seg_rep = SegDetectorRepresenter(thresh=0.3)
 
     async def _unload(self):
         del self.model
@@ -153,7 +152,8 @@ class ComicTextDetector(OfflineDetector):
             lines_map = lines_map[..., :lines_map.shape[2]-dh, :lines_map.shape[3]-dw]
 
         mask = postprocess_mask(mask)
-        lines, scores = self.seg_rep(None, lines_map, height=im_h, width=im_w)
+        seg_rep = SegDetectorRepresenter(thresh=0.3, unclip_ratio=unclip_ratio)
+        lines, scores = seg_rep(None, lines_map, height=im_h, width=im_w)
         box_thresh = 0.6
         idx = np.where(scores[0] > box_thresh)
         lines, scores = lines[0][idx], scores[0][idx]

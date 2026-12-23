@@ -321,6 +321,8 @@ $ cd server
 $ python main.py --use-gpu
 # The web demo service address is http://127.0.0.1:8000
 ```
+To use a custom font for web translations, run `python main.py --use-gpu --font-path "../fonts/comic shanns 2.ttf"` from the `server` directory. Relative paths start in the directory where you launch the server.
+
 #### New UI
 [Documentation](../main/front/README.md)
 
@@ -451,6 +453,7 @@ shared              run in API mode
 ```text
 --host HOST           Host address (default: 127.0.0.1)
 --port PORT           Port number (default: 8000)
+--font-path FONT_PATH Font file on the server to use for rendering
 --start-instance      Whether an instance of the translator should be started automatically
 --nonce NONCE         Nonce used to secure internal Web Server communication, set to "None" to disable
 --models-ttl MODELS_TTL  Time in seconds to keep models in memory after last use (0 means forever)
@@ -460,7 +463,7 @@ shared              run in API mode
 ### Configuration File
 
 Run `python -m manga_translator config-help >> config-info.json` to see the documentation for the JSON schema
-An example config file can be found in example/config-example.json
+See the example configurations in [JSON](examples/config-example.json) and [TOML](examples/config-example.toml).
 
 <details>
   <summary>Expand the full config JSON</summary>
@@ -645,6 +648,11 @@ An example config file can be found in example/config-example.json
           "default": 0,
           "title": "Ignore Bubble",
           "type": "integer"
+        },
+        "prob": {
+          "anyOf": [{"type": "number"}, {"type": "null"}],
+          "default": null,
+          "title": "Prob"
         }
       },
       "title": "OcrConfig",
@@ -969,7 +977,7 @@ An example config file can be found in example/config-example.json
       "$ref": "#/$defs/InpainterConfig",
       "default": {
         "inpainter": "lama_large",
-        "inpainting_size": 2048,
+        "inpainting_size": 2048
       }
     },
     "ocr": {
@@ -978,7 +986,8 @@ An example config file can be found in example/config-example.json
         "use_mocr_merge": false,
         "ocr": "48px",
         "min_text_length": 0,
-        "ignore_bubble": 0
+        "ignore_bubble": 0,
+        "prob": null
       }
     },
     "kernel_size": {
@@ -1051,8 +1060,10 @@ det_auto_rotate   Rotate image to prioritize detection of vertical text lines. C
 det_invert        Invert image colors for detection. Can improve detection
 det_gamma_correct Apply gamma correction for detection. Can improve detection
 box_threshold     Threshold for bounding box generation
-unclip_ratio      How much to expand the text skeleton to form a bounding box
+unclip_ratio      How far to expand text detection boxes before OCR
 ```
+
+For CTD, omitting `detector.unclip_ratio` keeps the original ratio of `1.5`. The default detector uses `2.3`. To expand CTD boxes, try `{"detector": {"detector": "ctd", "unclip_ratio": 2.0}}`. Larger boxes can include neighboring text. The value in your config or the web UI overrides the detector default.
 
 #### Inpainter Options
 ```
@@ -1072,9 +1083,14 @@ colorizer         The colorization model to use
 ```
 use_mocr_merge    Use bounding box merging during Manga OCR inference
 ocr               The Optical Character Recognition (OCR) model to use
+prob              Minimum OCR confidence (0 to 1). Set to 0 to disable confidence filtering.
 min_text_length   Minimum text length for a text area
 ignore_bubble     Threshold for ignoring non-bubble area text, valid values range from 1-50. Recommended 5 to 10. If too low, normal bubble areas might be ignored, if too large, non-bubble areas might be treated as normal bubbles
 ```
+
+If detection finds a line but OCR drops it, try `{"ocr": {"prob": 0}}` in JSON or `prob = 0.0` under `[ocr]` in TOML. This can also keep incorrect readings. Other filters still apply.
+
+Omit `ocr.prob` or set it to `null` in JSON to use the model default. The thresholds are `0.2` for `48px`, `0.7` for `32px` and `0.5` for `48px_ctc`. This setting has no effect on `mocr`.
 
 #### Other Options
 ```
@@ -1086,7 +1102,7 @@ mask_dilation_offset Amount to expand the text mask to remove remaining text pix
 
 #### Language Code Reference
 
-Used by `translator/language` in config
+Set `translator.target_lang` to a language code supported by your translator. For example, use `{"translator": {"translator": "deepl", "target_lang": "FIN"}}` for Finnish with DeepL.
 
 ```yaml
 CHS: Simplified Chinese
@@ -1094,6 +1110,7 @@ CHT: Traditional Chinese
 CSY: Czech
 NLD: Dutch
 ENG: English
+FIN: Finnish
 FRA: French
 DEU: German
 HUN: Hungarian

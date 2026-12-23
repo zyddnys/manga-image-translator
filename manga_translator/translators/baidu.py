@@ -24,6 +24,7 @@ class BaiduTranslator(CommonTranslator):
         'VIN': 'vie',
         'CSY': 'cs',
         'NLD': 'nl',
+        'FIN': 'fin',
         'FRA': 'fra',
         'DEU': 'de',
         'HUN': 'hu',

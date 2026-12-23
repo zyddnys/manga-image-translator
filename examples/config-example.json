@@ -54,6 +54,7 @@
   "ocr": {
     "use_mocr_merge": false,
     "ocr": "48px",
+    "prob": null,
     "min_text_length": 0,
     "ignore_bubble": 0
   },

@@ -314,6 +314,8 @@ $ cd server
 $ python main.py --use-gpu
 # 网页demo服务地址为http://127.0.0.1:8000
 ```
+如需为网页翻译指定字体，请在 `server` 目录中运行 `python main.py --use-gpu --font-path "../fonts/comic shanns 2.ttf"`。相对路径以启动服务器时的工作目录为准。
+
 #### 新版UI
 [文档](../main/front/README_CN.md) 
 
@@ -444,6 +446,7 @@ shared              以 API 模式运行
 ```text
 --host HOST           主机地址（默认：127.0.0.1）
 --port PORT           端口号（默认：8000）
+--font-path FONT_PATH 服务器上用于渲染的字体文件路径
 --start-instance      是否应自动启动翻译器实例
 --nonce NONCE         用于保护内部 Web 服务器通信的 Nonce
 --models-ttl MODELS_TTL  模型在内存中的 TTL（秒）（0 表示永远）
@@ -453,7 +456,7 @@ shared              以 API 模式运行
 ### 配置文件
 
 运行 `python -m manga_translator config-help >> config-info.json` 查看JSON架构的文档
-可以在 example/config-example.json 中找到配置文件示例
+可参考 [JSON](examples/config-example.json) 和 [TOML](examples/config-example.toml) 配置示例。
 
 <details>  
   <summary>展开完整配置 JSON</summary>  
@@ -638,6 +641,11 @@ shared              以 API 模式运行
           "default": 0,
           "title": "Ignore Bubble",
           "type": "integer"
+        },
+        "prob": {
+          "anyOf": [{"type": "number"}, {"type": "null"}],
+          "default": null,
+          "title": "Prob"
         }
       },
       "title": "OcrConfig",
@@ -960,7 +968,7 @@ shared              以 API 模式运行
       "$ref": "#/$defs/InpainterConfig",
       "default": {
         "inpainter": "lama_large",
-        "inpainting_size": 2048,
+        "inpainting_size": 2048
       }
     },
     "ocr": {
@@ -969,7 +977,8 @@ shared              以 API 模式运行
         "use_mocr_merge": false,
         "ocr": "48px",
         "min_text_length": 0,
-        "ignore_bubble": 0
+        "ignore_bubble": 0,
+        "prob": null
       }
     },
     "kernel_size": {
@@ -1040,8 +1049,10 @@ det_auto_rotate   旋转图像以优先检测垂直文本行。可能改善检�
 det_invert        反转图像颜色进行检测。可能改善检测效果
 det_gamma_correct 应用伽马校正进行检测。可能改善检测效果
 box_threshold     边界框生成阈值
-unclip_ratio      扩展文本骨架形成边界框的程度
+unclip_ratio      OCR 识别前文本检测框的扩张程度
 ```
+
+省略 `detector.unclip_ratio` 时，CTD 沿用原来的扩张比例 `1.5`，默认检测器使用 `2.3`。如需扩大 CTD 检测框，可尝试 `{"detector": {"detector": "ctd", "unclip_ratio": 2.0}}`。检测框过大时可能会包含相邻文字。配置文件或网页界面中指定的数值会覆盖检测器的默认值。
 
 #### 修复参数
 ```
@@ -1061,9 +1072,14 @@ colorizer         使用的上色模型
 ```
 use_mocr_merge    在Manga OCR推理时使用边界框合并
 ocr               使用的光学字符识别(OCR)模型
+prob              OCR 最低置信度（0 到 1）。设为 0 可关闭置信度过滤。
 min_text_length   文本区域的最小文本长度
 ignore_bubble     忽略非气泡区域文本的阈值，有效值范围1-50。建议5到10。如果太低，正常气泡区域可能被忽略，如果太大，非气泡区域可能被视为正常气泡
 ```
+
+如果检测到了某行文字，但 OCR 结果中缺少这一行，可在 JSON 中设置 `{"ocr": {"prob": 0}}`，或在 TOML 的 `[ocr]` 下设置 `prob = 0.0`。这样也可能保留误识别的文字。其他过滤条件仍然生效。
+
+省略 `ocr.prob` 或在 JSON 中将其设为 `null` 即可使用模型默认阈值。`48px` 默认为 `0.2`，`32px` 默认为 `0.7`，`48px_ctc` 默认为 `0.5`。此设置对 `mocr` 无效。
 
 #### 其他参数
 ```
@@ -1075,7 +1091,7 @@ mask_dilation_offset 扩展文本遮罩以删除原始图像中剩余文本像�
 
 #### 语言代码参考
 
-由配置中的 `translator/language` 使用
+将配置中的 `translator.target_lang` 设为所选翻译器支持的语言代码。例如，使用 DeepL 翻译为芬兰语时，可设置 `{"translator": {"translator": "deepl", "target_lang": "FIN"}}`。
 
 ```yaml
 CHS: 简体中文
@@ -1083,6 +1099,7 @@ CHT: 繁体中文
 CSY: 捷克语
 NLD: 荷兰语
 ENG: 英语
+FIN: 芬兰语
 FRA: 法语
 DEU: 德语
 HUN: 匈牙利语

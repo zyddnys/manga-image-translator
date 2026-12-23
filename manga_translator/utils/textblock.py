@@ -17,6 +17,7 @@ LANGUAGE_ORIENTATION_PRESETS = {
     'CSY': 'h',
     'NLD': 'h',
     'ENG': 'h',
+    'FIN': 'h',
     'FRA': 'h',
     'DEU': 'h',
     'HUN': 'h',

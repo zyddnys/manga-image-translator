@@ -176,6 +176,7 @@ LANGDETECT_MAP = {
     'cs': 'CSY',
     'nl': 'NLD',
     'en': 'ENG',
+    'fi': 'FIN',
     'fr': 'FRA',
     'de': 'DEU',
     'hu': 'HUN',

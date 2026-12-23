@@ -21,7 +21,7 @@ def file_path(string):
     if not string:
         return ''
     s = url_decode(os.path.expanduser(string))
-    if not os.path.exists(s):
+    if not os.path.isfile(s):
         raise argparse.ArgumentTypeError(f'No such file: "{string}"')
     return s
 
@@ -44,6 +44,7 @@ def parse_arguments():
     parser.add_argument('--ignore-errors', action='store_true', help='Skip image on encountered error.')
     parser.add_argument('--nonce', default=os.getenv('MT_WEB_NONCE') or None, type=str, help='Nonce for securing internal web server communication, set to "None" to disable')
     parser.add_argument('--models-ttl', default='0', type=int, help='models TTL in memory in seconds')
+    parser.add_argument('--font-path', type=file_path, help='Path to the font file used for rendering')
     parser.add_argument('--pre-dict', default=None, type=file_path, help='Path to the pre-translation dictionary file')
     parser.add_argument('--post-dict', default=None, type=file_path, help='Path to the post-translation dictionary file')    
     g = parser.add_mutually_exclusive_group()

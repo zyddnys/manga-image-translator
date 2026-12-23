@@ -17,6 +17,7 @@ LANGUAGES = {
     "Simplified Chinese": "CHS",
     "Traditional Chinese": "CHT",
     "Spanish": "ESP",
+    "Finnish": "FIN",
     "French": "FRA",
     "German": "DEU",
     "Russian": "RUS",

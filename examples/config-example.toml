@@ -45,6 +45,8 @@ inpainting_precision = "bf16"
 [ocr]
 use_mocr_merge = false
 ocr = "48px"
+# Set to 0.0 to keep low-confidence lines. Omit to use the selected model's default.
+prob = 0.2
 min_text_length = 0
 ignore_bubble = 0
 

@@ -19,6 +19,7 @@ class M2M100Translator(OfflineTranslator):
         'CSY': '__cs__',
         'NLD': '__nl__',
         'ENG': '__en__',
+        'FIN': '__fi__',
         'FRA': '__fr__',
         'DEU': '__de__',
         'HUN': '__hu__',

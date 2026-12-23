@@ -4,6 +4,7 @@ export const languageOptions = [
   { value: "CSY", label: "čeština" },  
   { value: "NLD", label: "Nederlands" },  
   { value: "ENG", label: "English" },  
+  { value: "FIN", label: "suomi" },
   { value: "FRA", label: "français" },  
   { value: "DEU", label: "Deutsch" },  
   { value: "HUN", label: "magyar nyelv" },  

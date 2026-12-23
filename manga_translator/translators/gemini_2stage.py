@@ -54,7 +54,7 @@ class Gemini2StageTranslator(CommonTranslator):
         'KOR': 'Korean', 'POL': 'Polish', 'PTB': 'Brazilian Portuguese', 'ROM': 'Romanian',
         'RUS': 'Russian', 'ESP': 'Spanish', 'TRK': 'Turkish', 'UKR': 'Ukrainian',
         'VIN': 'Vietnamese', 'CNR': 'Montenegrin', 'SRP': 'Serbian', 'HRV': 'Croatian',
-        'ARA': 'Arabic', 'THA': 'Thai', 'IND': 'Indonesian'
+        'ARA': 'Arabic', 'THA': 'Thai', 'IND': 'Indonesian', 'FIN': 'Finnish'
     }
     _INVALID_REPEAT_COUNT = 0
     _MAX_REQUESTS_PER_MINUTE = -1

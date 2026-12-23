@@ -18,6 +18,7 @@ class Qwen2Translator(OfflineTranslator, ConfigGPT):
         'CSY': 'Czech',
         'NLD': 'Dutch',
         'ENG': 'English',
+        'FIN': 'Finnish',
         'FRA': 'French',
         'DEU': 'German',
         'HUN': 'Hungarian',
