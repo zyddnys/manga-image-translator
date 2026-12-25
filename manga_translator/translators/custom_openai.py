@@ -14,6 +14,21 @@ from .common import CommonTranslator, VALID_LANGUAGES
 from .keys import CUSTOM_OPENAI_API_KEY, CUSTOM_OPENAI_API_BASE, CUSTOM_OPENAI_MODEL, CUSTOM_OPENAI_MODEL_CONF
 
 
+def normalize_api_base(api_base: str) -> str:
+    """Accept the full chat completions URL as the API base.
+
+    The OpenAI client appends `/chat/completions` to the base URL itself, so a
+    base that already ends with it (the URL many servers document, e.g.
+    `http://localhost:11434/v1/chat/completions`) would be requested as
+    `.../chat/completions/chat/completions` and fail with a 404.
+    """
+    base = api_base.rstrip('/')
+    suffix = '/chat/completions'
+    if base.endswith(suffix):
+        base = base[:-len(suffix)]
+    return base
+
+
 class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
     _INVALID_REPEAT_COUNT = 2  # 如果检测到"无效"翻译，最多重复 2 次
     _MAX_REQUESTS_PER_MINUTE = 40  # 每分钟最大请求次数
@@ -42,7 +57,7 @@ class CustomOpenAiTranslator(ConfigGPT, CommonTranslator):
         self.model = model
         CommonTranslator.__init__(self)
         self.client = openai.AsyncOpenAI(api_key=api_key or CUSTOM_OPENAI_API_KEY or "ollama") # required, but unused for ollama
-        self.client.base_url = api_base or CUSTOM_OPENAI_API_BASE
+        self.client.base_url = normalize_api_base(api_base or CUSTOM_OPENAI_API_BASE)
         self.token_count = 0
         self.token_count_last = 0
 
