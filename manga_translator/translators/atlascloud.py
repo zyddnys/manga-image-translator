@@ -13,7 +13,7 @@ from .keys import ATLASCLOUD_API_KEY, ATLASCLOUD_API_BASE, ATLASCLOUD_MODEL
 
 
 class AtlasCloudTranslator(CommonGPTTranslator):
-    """Atlas Cloud (https://atlascloud.ai) — an OpenAI-compatible gateway.
+    """Atlas Cloud (https://atlascloud.ai?utm_source=github&utm_medium=link&utm_campaign=manga-image-translator) — an OpenAI-compatible gateway.
 
     One endpoint serves many open-weight model families, so the model is chosen
     with ``ATLASCLOUD_MODEL`` rather than being fixed here. Everything on the
