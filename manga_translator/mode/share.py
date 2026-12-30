@@ -26,6 +26,7 @@ class RestrictedUnpickler(pickle.Unpickler):
         if (
             module in SAFE_PICKLE_MODULES
             or module.startswith(('PIL', 'shapely', 'manga_translator'))
+            or (module == 'fractions' and name == 'Fraction')
         ):
             return super().find_class(module, name)
         raise pickle.UnpicklingError(
