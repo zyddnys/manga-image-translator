@@ -58,3 +58,8 @@ CUSTOM_OPENAI_MODEL_CONF = os.getenv('CUSTOM_OPENAI_MODEL_CONF', '') # e.g "qwen
 API_ROUTE_API_KEY = os.getenv('API_ROUTE_API_KEY', '')
 API_ROUTE_API_BASE = os.getenv('API_ROUTE_API_BASE', 'https://global.api-route.com/v1')
 API_ROUTE_MODEL = os.getenv('API_ROUTE_MODEL', 'gpt-6.1-sol')
+
+# Voight
+VOIGHT_API_KEY = os.getenv('VOIGHT_API_KEY', '')
+VOIGHT_API_BASE = os.getenv('VOIGHT_API_BASE', 'https://gateway.voight.xyz/v1')
+VOIGHT_MODEL = os.getenv('VOIGHT_MODEL', 'qwen/qwen4-35b-a3b')
