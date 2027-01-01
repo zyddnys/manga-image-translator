@@ -35,7 +35,7 @@ class ExportFormat():
 
 def save_result(result: Image.Image, dest: str, ctx: Context):
     _, ext = os.path.splitext(dest)
-    ext = ext[1:]
+    ext = ext[1:].lower()
     if ext not in OUTPUT_FORMATS:
         raise FormatNotSupportedException(ext)
 
