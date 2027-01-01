@@ -77,9 +77,13 @@ class TaskQueue:
         self.queue_event.set()
         self.queue_event.clear()
 
-    async def remove(self, task: QueueElement | BatchQueueElement):
-        self.queue.remove(task)
+    async def remove(self, task: QueueElement | BatchQueueElement) -> bool:
+        try:
+            self.queue.remove(task)
+        except ValueError:
+            return False
         await self.update_event()
+        return True
 
     async def wait_for_event(self):
         await self.queue_event.wait()
@@ -106,7 +110,17 @@ async def wait_in_queue(task: QueueElement | BatchQueueElement, notify: NotifyTy
                     raise HTTPException(500, detail="User is no longer connected") #just for the logs
 
             instance = await executor_instances.find_executor()
-            await task_queue.remove(task)
+            try:
+                removed = await task_queue.remove(task)
+            except BaseException:
+                await executor_instances.free_executor(instance)
+                raise
+            if not removed:
+                await executor_instances.free_executor(instance)
+                if notify:
+                    return
+                else:
+                    raise HTTPException(500, detail="User is no longer connected")
             if notify:
                 notify(4, b"")
 
