@@ -71,7 +71,7 @@ def gimp_render(out_file, ctx: Context):
     input_file = os.path.join(tempfile.gettempdir(), ".gimp_input.png")
     mask_file = os.path.join(tempfile.gettempdir(), ".gimp_mask.png")
 
-    extension = out_file.split(".")[-1]
+    extension = out_file.split(".")[-1].lower()
 
     ctx.upscaled.save(input_file)
 
