@@ -58,3 +58,8 @@ CUSTOM_OPENAI_MODEL_CONF = os.getenv('CUSTOM_OPENAI_MODEL_CONF', '') # e.g "qwen
 API_ROUTE_API_KEY = os.getenv('API_ROUTE_API_KEY', '')
 API_ROUTE_API_BASE = os.getenv('API_ROUTE_API_BASE', 'https://global.api-route.com/v1')
 API_ROUTE_MODEL = os.getenv('API_ROUTE_MODEL', 'gpt-6.1-sol')
+
+# Anubis Router
+ANUBIS_ROUTER_API_KEY = os.getenv('ANUBIS_ROUTER_API_KEY', '')
+ANUBIS_ROUTER_API_BASE = os.getenv('ANUBIS_ROUTER_API_BASE', 'https://api.anubisrouter.com/v1')
+ANUBIS_ROUTER_MODEL = os.getenv('ANUBIS_ROUTER_MODEL', 'deepseek/deepseek-v4.1-flash')
