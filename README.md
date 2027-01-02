@@ -776,6 +776,7 @@ See the example configurations in [JSON](examples/config-example.json) and [TOML
         "groq",
         "atlascloud",
         "api_route",
+        "openrouter",
         "custom_openai",
         "offline",
         "nllb",
@@ -1147,6 +1148,7 @@ FIL: Filipino (Tagalog)
 | groq | ✔️ | | Requires `GROQ_API_KEY` |
 | atlascloud | ✔️ | | Requires `ATLASCLOUD_API_KEY` |
 | api_route | ✔️ | | Requires `API_ROUTE_API_KEY`; service: [API Route](https://api-route.com) |
+| openrouter | ✔️ | | Requires `OPENROUTER_API_KEY`; service: [OpenRouter](https://openrouter.ai) |
 | gemini | ✔️ | | Requires `GEMINI_API_KEY` |
 | papago | | | |
 | sakura | | | Requires `SAKURA_API_BASE` |
@@ -1231,6 +1233,10 @@ Requests use Chat Completions with `max_completion_tokens` and `reasoning_effort
 | `API_ROUTE_API_KEY` | API Route API key | `''` | [API Route](https://api-route.com) |
 | `API_ROUTE_API_BASE` | API Route base URL | `https://global.api-route.com/v1` | |
 | `API_ROUTE_MODEL` | API Route model ID | `gpt-6.1-sol` | Available IDs come from authenticated `GET /v1/models` |
+| `OPENROUTER_API_KEY` | OpenRouter API key | `''` | [OpenRouter](https://openrouter.ai) |
+| `OPENROUTER_API_BASE` | OpenRouter base URL | `https://openrouter.ai/api/v1` | |
+| `OPENROUTER_MODEL` | OpenRouter model ID | `deepseek/deepseek-v4.1-flash` | Full list: <https://openrouter.ai/models> |
+| `OPENROUTER_REASONING_EFFORT` | Reasoning effort, e.g. `none` or `low` | `''` | Empty uses the model's default. `none` is faster, but some models reject it |
 | `CUSTOM_OPENAI_API_KEY`                | Custom OpenAI API Key                                                    | `ollama`                         | Not needed for Ollama, but possibly required for other tools                                               |
 | `CUSTOM_OPENAI_API_BASE`               | Custom OpenAI API Base URL                                | `http://localhost:11434/v1`        | Use OLLAMA_HOST environment variable to change bind IP and port                                            |
 | `CUSTOM_OPENAI_MODEL`                  | Custom OpenAI compatible model name                                               | `''`                               | Example: `qwen2.5:7b`, ensure you pull and run it before usage                                             |
@@ -1259,7 +1265,7 @@ Used by the `gpt_config` parameter.
 #   Set it as a top-level entry.
 # If you wish to set a different value for a specific translator configuration:
 #   Set it beneath the configuration name 
-#   Top-level configuration options: 'chatgpt', 'ollama', 'deepseek', 'groq', 'atlascloud', 'api_route'
+#   Top-level configuration options: 'chatgpt', 'ollama', 'deepseek', 'groq', 'atlascloud', 'api_route', 'openrouter'
 #     For translators that support model specification: 
 #         The model name can be used as an addition level of specification
 #     Some translators also support additional leveling options (e.g. CUSTOM_OPENAI_MODEL_CONF)

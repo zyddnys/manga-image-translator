@@ -58,3 +58,9 @@ CUSTOM_OPENAI_MODEL_CONF = os.getenv('CUSTOM_OPENAI_MODEL_CONF', '') # e.g "qwen
 API_ROUTE_API_KEY = os.getenv('API_ROUTE_API_KEY', '')
 API_ROUTE_API_BASE = os.getenv('API_ROUTE_API_BASE', 'https://global.api-route.com/v1')
 API_ROUTE_MODEL = os.getenv('API_ROUTE_MODEL', 'gpt-6.1-sol')
+
+# OpenRouter, an OpenAI-compatible gateway
+OPENROUTER_API_KEY = os.getenv('OPENROUTER_API_KEY', '')
+OPENROUTER_API_BASE = os.getenv('OPENROUTER_API_BASE', 'https://openrouter.ai/api/v1')
+OPENROUTER_MODEL = os.getenv('OPENROUTER_MODEL', 'deepseek/deepseek-v4.1-flash')  # Full list: https://openrouter.ai/models
+OPENROUTER_REASONING_EFFORT = os.getenv('OPENROUTER_REASONING_EFFORT', '')  # e.g. 'none' or 'low'. Empty: the model's default
