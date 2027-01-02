@@ -5,11 +5,10 @@ import logging
 from argparse import Namespace
 
 from manga_translator import Config
-from manga_translator.args import parser, reparse
+from manga_translator.args import parse_args
 from .manga_translator import (
     set_main_logger, load_dictionary, apply_dictionary,
 )
-from .args import parser
 from .utils import (
     BASE_PATH,
     init_logging,
@@ -84,8 +83,7 @@ if __name__ == '__main__':
     args = None
     init_logging()
     try:
-        args, unknown = parser.parse_known_args()
-        args = Namespace(**{**vars(args), **vars(reparse(unknown))})
+        args = parse_args()
         set_log_level(level=logging.DEBUG if args.verbose else logging.INFO)
         logger = get_logger(args.mode)
         set_main_logger(logger)

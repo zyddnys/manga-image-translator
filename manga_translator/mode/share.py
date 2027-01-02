@@ -25,6 +25,8 @@ class RestrictedUnpickler(pickle.Unpickler):
     def find_class(self, module: str, name: str):
         if (
             module in SAFE_PICKLE_MODULES
+            # Pillow's TIFF resolution metadata can contain rational values.
+            or (module, name) == ('fractions', 'Fraction')
             or module.startswith(('PIL', 'shapely', 'manga_translator'))
         ):
             return super().find_class(module, name)
