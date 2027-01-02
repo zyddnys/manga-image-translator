@@ -102,12 +102,17 @@ def general_parser(g_parser):
                         help='Disable automatic memory optimization during processing')
 
 
-def reparse(arr: list):
+def parse_args(argv=None):
+    args, remaining = parser.parse_known_args(argv)
+    if not remaining:
+        return args
+
     p = argparse.ArgumentParser(prog='manga_translator',
                                      description='Seamlessly translate mangas into a chosen language',
                                      formatter_class=HelpFormatter)
     general_parser(p)
-    return p.parse_args(arr)
+    # Keep global options already parsed before the subcommand.
+    return p.parse_args(remaining, namespace=args)
 
 parser = argparse.ArgumentParser(prog='manga_translator', description='Seamlessly translate mangas into a chosen language', formatter_class=HelpFormatter)
 general_parser(parser)
